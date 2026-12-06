@@ -2,3 +2,7 @@ blocklist apple-sio.ko
 blocklist apple-sio-dma.ko
 blocklist apple_z2.ko
 blocklist pmp_t8015_v1.ko
+blocklist powervr.ko
+blocklist apple-aop.ko
+blocklist apple-aop-spuapp.ko
+blocklist snd-soc-apple-maggie.ko

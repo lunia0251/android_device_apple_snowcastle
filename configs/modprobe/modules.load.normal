@@ -5,5 +5,21 @@ apple-sio-dma
 apple-sio
 pmp_t8015_v1
 
+# GPU
+# Its firmware is only mounted by the second stage.
+powervr
+
+# AOP and speaker
+# The motion sensors, the audio path and the speaker FPGA. Their firmware
+# is only mounted by the second stage.
+apple-aop
+apple-aop-spuapp
+snd-soc-apple-maggie
+# ueventd will not load them: their apple-aop dependency is blocklisted
+apple_aop_accel
+apple_aop_gyro
+apple_aop_compass
+apple_aop_pressure
+
 # Touchscreen
 apple_z2
