@@ -48,6 +48,11 @@ endif
 BOARD_KERNEL_CMDLINE += \
     firmware_class.path=/mnt/vendor/firmware_gen/
 
+# CMA
+# minigbm falls back to DRM dumb buffers, so every gralloc buffer is CMA.
+BOARD_KERNEL_CMDLINE += \
+    cma=256M
+
 ifeq ($(SNOWCASTLE_PARTITION_SCHEME),apfs)
 BOARD_KERNEL_CMDLINE += \
     androidboot.mount_firmware=only_android_dir \
