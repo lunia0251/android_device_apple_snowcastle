@@ -42,6 +42,12 @@ BOARD_KERNEL_CMDLINE += \
     sysctl.kernel.firmware_config.force_sysfs_fallback=1
 endif
 
+# Firmware path
+# For drivers that only try the kernel's direct path
+# (request_firmware_direct() skips the sysfs fallback)
+BOARD_KERNEL_CMDLINE += \
+    firmware_class.path=/mnt/vendor/firmware_gen/
+
 ifeq ($(SNOWCASTLE_PARTITION_SCHEME),apfs)
 BOARD_KERNEL_CMDLINE += \
     androidboot.mount_firmware=only_android_dir \
