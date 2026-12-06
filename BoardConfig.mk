@@ -70,13 +70,11 @@ TARGET_USERIMAGES_USE_EXT4 := true
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 TARGET_DTB_LIST_WILDCARD := apple/*
-TARGET_KERNEL_SOURCE := kernel/apple/HoolockLinux
+TARGET_KERNEL_SOURCE := kernel/apple/OrchardLinux
 
 TARGET_KERNEL_CONFIG_EXT := \
-    $(DEVICE_PATH)/configs/kernel/config-postmarketos-apple-4k.aarch64 \
-    $(DEVICE_PATH)/configs/kernel/apple.config \
-    $(DEVICE_PATH)/configs/kernel/staging.config \
-    $(DEVICE_PATH)/configs/kernel/Pauli1Go-additions.config \
+    $(DEVICE_PATH)/configs/kernel/orchard-apple-16k.config \
+    $(DEVICE_PATH)/configs/kernel/orchard-android.config \
     kernel/mainline/configs/fragments/android-base-pre/common.config \
     kernel/mainline/configs/fragments/android-base-pre/arm64.config \
     kernel/configs/b/android-6.12/android-base.config \
