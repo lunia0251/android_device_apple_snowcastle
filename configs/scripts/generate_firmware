@@ -61,6 +61,22 @@ function verify_sha256() {
 # Main functions
 function initialize() {
     case $DEVICE in
+        "D10")
+            APFS_DEVICE=/dev/block/nvme0n1p1
+            APFS_ROOT_VOL=0
+            APFS_PREBOOT_VOL=5
+            SYSCFG_DEVICE=/dev/block/nvme0n3
+            KERNELCACHE_SHA256=6dadff7b6c451f1d276d9982bcdfd1e488dbae0ef6db7f6d5e99e3923d3b9cbd
+            FW_MAKEZ2FW_PARAM="--dynamic-calibration C1F5D,2"
+            FW_MAKEZ2FW_PATH="apple/dfrmtfw-d10-c1f5d-2.bin"
+            FW_MAKEZ2FW_SHA256=97f8bbb23d0c3b745320360b0424d03e1ef7782a254b4d62a757f5c12585cb3f
+            FW_MAKEZ2FW_SOURCE="root/usr/share/firmware/multitouch/D10.mtprops"
+            FW_MAKEZ2FW_SOURCE_SHA256=830e2404693ac52bd9b96fa34b2deb5b4626e4b5f2fde1e74b9ad43d44bed1ad
+            FW_SMARTIO_OFFSET=$((0x0270501C))
+            FW_SMARTIO_SIZE=$((0x00088060))
+            FW_SMARTIO_PATH="apple/t8010-smartio.bin"
+            FW_SMARTIO_SHA256=408adbb05e75469cbd9c4d94624fd116ae58be5f87cf40b5e495242a83140bcb
+            ;;
         "D11"|"D111")
             APFS_DEVICE=/dev/block/nvme0n1p1
             APFS_ROOT_VOL=0
@@ -180,6 +196,42 @@ function cleanup() {
 }
 
 # Device-specific functions
+function copy_wifi_firmwares_d10() {
+    local WIFI_SOURCE=root/usr/share/firmware/wifi/C-4355__s-C0
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/kristoff.trx" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff.bin
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/kristoff.clmb" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff.clm_blob
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/kristoff.txcb" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff.txcap_blob
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/P-kristoff_M-PRNL_V-m__m-5.7.txt" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff-PRNL-m-5.7.txt
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/P-kristoff_M-PRNL_V-u__m-5.7.txt" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff-PRNL-u-5.7.txt
+    $TOYBOX install -m 0644 "$WIFI_SOURCE/P-kristoff_M-PRNL_V-u__m-5.9.txt" \
+    $FW_GEN_DIR/brcm/brcmfmac4355-pcie.apple,kristoff-PRNL-u-5.9.txt
+}
+
+function do_hcdpack_d10() {
+    local BLUETOOL=$($TOYBOX realpath root/usr/sbin/BlueTool)
+    verify_sha256 $BLUETOOL 78115abe9705d30596768231d2f1587bf68670f6a7a2d1db7d88620aa54cca8d
+
+    cd $FW_GEN_DIR/brcm
+
+    # btbcm only requests BCM.apple,d10.hcd. This is the USI 5.9 module
+    # patch; D10 units with a Murata module need 'M-PRNL_V-m__m-5.7'.
+    hcdpack \
+        "$BLUETOOL" \
+        'C-4355__s-C0' \
+        kristoff \
+        'M-PRNL_V-u__m-5.9' \
+        BCM.apple,d10.hcd
+
+    verify_sha256 BCM.apple,d10.hcd 35971a9aa8187700bb95b4637174a88f25b4ee603518b3332db3995c75a3efaa
+
+    cd $MNT_APFS_DIR
+}
+
 function copy_wifi_firmwares_d11() {
     local WIFI_SOURCE=root/usr/share/firmware/wifi/C-4355__s-C0
     $TOYBOX install -m 0644 "$WIFI_SOURCE/sven.trx" \
@@ -293,6 +345,10 @@ do_hKernelFWExtractor
 do_makez2fw
 
 case $DEVICE in
+    "D10")
+        copy_wifi_firmwares_d10
+        do_hcdpack_d10
+        ;;
     "D11")
         copy_wifi_firmwares_d11
         do_hcdpack_d11
