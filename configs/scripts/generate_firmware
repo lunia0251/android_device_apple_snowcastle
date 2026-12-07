@@ -119,6 +119,20 @@ function initialize() {
             FW_SMARTIO_PATH="apple/t8010-smartio.bin"
             FW_SMARTIO_SHA256=71d274a106f5912ed33552ba75ae76cc5081fc7063935ec938f9cb503df38199
             ;;
+        "J208")
+            # Touch, Wi-Fi and Bluetooth firmware come from Orchard's J208
+            # recipe in the preboot firmware directory. Only SmartIO is
+            # loaded with request_firmware_direct(), so extract it here.
+            # The APFS layout is the J172's (iPadOS 17); unverified on a J208.
+            APFS_DEVICE=/dev/block/nvme0n1p1
+            APFS_ROOT_VOL=0
+            APFS_PREBOOT_VOL=5
+            KERNELCACHE_SHA256=f18b4df865405f2a287b84977d7aca745e056d656d9fc9df1662970ce2969de7
+            FW_SMARTIO_OFFSET=$((0x02876000))
+            FW_SMARTIO_SIZE=$((0x00088070))
+            FW_SMARTIO_PATH="apple/t8011-smartio.bin"
+            FW_SMARTIO_SHA256=8a6e5a1bcdd2768db4515d714c7ee311d7089656e83b5073efa70b625b762b9e
+            ;;
         *)
             $TOYBOX echo "Device $DEVICE is currently not supported"
             exit 1
